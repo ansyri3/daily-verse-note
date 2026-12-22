@@ -204,6 +204,94 @@
     transition: transform 120ms ease-out;
   }
   .soft-btn:active { transform: scale(0.96); }
+  .head-btns {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .img-save-btn {
+    appearance: none;
+    border: 0;
+    border-radius: 12px;
+    background: var(--accent);
+    color: var(--on-accent);
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 120ms ease-out;
+  }
+  .img-save-btn:active { transform: scale(0.96); }
+  .card-modal {
+    position: fixed;
+    inset: 0;
+    background: rgb(26 24 20 / .62);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 16px;
+    z-index: 90;
+  }
+  .card-modal-box {
+    width: 100%;
+    max-width: 420px;
+    max-height: 90vh;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+    box-shadow: 0 12px 36px rgb(0 0 0 / .3);
+  }
+  .card-modal-title {
+    margin: 0;
+    font-family: Hahmlet, Pretendard, serif;
+    font-size: 18px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .card-preview-img {
+    width: 100%;
+    height: auto;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    display: block;
+  }
+  .card-modal-tip {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--quiet);
+    text-align: center;
+    line-height: 1.45;
+  }
+  .card-modal-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .card-modal-actions button {
+    flex: 1;
+    min-height: 46px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .card-dl-btn {
+    border: 0;
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .card-close-btn {
+    border: 1px solid var(--line);
+    background: var(--fill);
+    color: var(--text);
+  }
 
   .suggest-box {
     background: var(--card);
@@ -530,7 +618,10 @@
   <section class="card verse-card" aria-label="오늘 떠오르는 성경구절">
     <div class="section-head">
       <h2 class="section-title">오늘 떠오르는 성구</h2>
-      <button type="button" class="soft-btn" id="next-verse-btn">다른 추천 성구</button>
+      <div class="head-btns">
+        <button type="button" class="img-save-btn" id="save-verse-img-btn">🖼️ 이미지 저장</button>
+        <button type="button" class="soft-btn" id="next-verse-btn">다른 추천 성구</button>
+      </div>
     </div>
 
     <div class="suggest-box">
@@ -590,6 +681,18 @@
     <div class="entries" id="entries"></div>
   </section>
 </main>
+
+<div class="card-modal" id="verse-card-modal" hidden role="dialog" aria-modal="true" aria-label="말씀 카드 이미지 저장">
+  <div class="card-modal-box">
+    <h3 class="card-modal-title">말씀 카드가 완성되었어요</h3>
+    <img id="verse-card-preview" class="card-preview-img" alt="오늘의 성구 말씀 카드">
+    <p class="card-modal-tip">아래 버튼을 눌러 저장하거나, 그림을 길게 눌러 사진첩에 저장한 뒤 카톡으로 나눠 보세요.</p>
+    <div class="card-modal-actions">
+      <button type="button" class="card-close-btn" id="verse-card-close">닫기</button>
+      <button type="button" class="card-dl-btn" id="verse-card-download">이미지 저장하기</button>
+    </div>
+  </div>
+</div>
 
 <script>
 (function () {
@@ -884,6 +987,203 @@
   nextVerseBtn.addEventListener('click', () => {
     verseIdx = (verseIdx + 1) % VERSES.length;
     renderSuggest();
+  });
+
+  // ===== 오늘의 성구 말씀 카드(PNG) 이미지 저장 =====
+  const saveVerseImgBtn = document.getElementById('save-verse-img-btn');
+  const verseCardModal = document.getElementById('verse-card-modal');
+  const verseCardPreview = document.getElementById('verse-card-preview');
+  const verseCardDownload = document.getElementById('verse-card-download');
+  const verseCardClose = document.getElementById('verse-card-close');
+  let lastCardDataUrl = '';
+  let lastCardFileName = '';
+
+  function wrapLines(ctx, text, maxWidth) {
+    const paragraphs = String(text || '').split(/\n+/);
+    const lines = [];
+    paragraphs.forEach(p => {
+      const words = p.trim().split(/\s+/).filter(Boolean);
+      if (words.length === 0) return;
+      let line = '';
+      words.forEach(w => {
+        const test = line ? line + ' ' + w : w;
+        if (ctx.measureText(test).width <= maxWidth) {
+          line = test;
+        } else {
+          if (line) lines.push(line);
+          if (ctx.measureText(w).width <= maxWidth) {
+            line = w;
+          } else {
+            let chunk = '';
+            for (const ch of w) {
+              if (ctx.measureText(chunk + ch).width <= maxWidth) {
+                chunk += ch;
+              } else {
+                if (chunk) lines.push(chunk);
+                chunk = ch;
+              }
+            }
+            line = chunk;
+          }
+        }
+      });
+      if (line) lines.push(line);
+    });
+    return lines;
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function triggerCardDownload() {
+    if (!lastCardDataUrl) return;
+    const a = document.createElement('a');
+    a.href = lastCardDataUrl;
+    a.download = lastCardFileName || ('오늘의_성구_' + selectedDate + '.png');
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    showToast('말씀 카드 이미지를 저장했어요!');
+  }
+
+  function buildVerseCard() {
+    const typedText = verseText.value.trim();
+    const typedRef = verseRef.value.trim();
+    const fallback = VERSES[verseIdx % VERSES.length];
+    const text = typedText || fallback.text;
+    const ref = typedText ? typedRef : fallback.ref;
+
+    const W = 1080, H = 1350;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    // 외곽 크림 종이 배경
+    ctx.fillStyle = '#F7F3EB';
+    ctx.fillRect(0, 0, W, H);
+
+    // 안쪽 둥근 흰 카드
+    const pad = 54;
+    const cx = pad, cy = pad, cw = W - pad * 2, ch = H - pad * 2;
+    ctx.save();
+    ctx.shadowColor = 'rgba(46, 41, 34, 0.08)';
+    ctx.shadowBlur = 32;
+    ctx.shadowOffsetY = 10;
+    roundRect(ctx, cx, cy, cw, ch, 40);
+    ctx.fillStyle = '#FFFDFA';
+    ctx.fill();
+    ctx.restore();
+
+    // 카드 상단 그림 영역 (클리핑)
+    const imgH = 580;
+    ctx.save();
+    roundRect(ctx, cx, cy, cw, ch, 40);
+    ctx.clip();
+
+    const heroEl = document.querySelector('.hero-img-wrap img');
+    if (heroEl && heroEl.complete && heroEl.naturalWidth > 0) {
+      const iw = heroEl.naturalWidth, ih = heroEl.naturalHeight;
+      const scale = Math.max(cw / iw, imgH / ih);
+      const dw = iw * scale, dh = ih * scale;
+      ctx.drawImage(heroEl, cx + (cw - dw) / 2, cy + (imgH - dh) / 2, dw, dh);
+    } else {
+      const g = ctx.createLinearGradient(cx, cy, cx, cy + imgH);
+      g.addColorStop(0, '#EFE6D2');
+      g.addColorStop(1, '#FFFDFA');
+      ctx.fillStyle = g;
+      ctx.fillRect(cx, cy, cw, imgH);
+    }
+
+    // 하단 부드러운 페이드
+    const fade = ctx.createLinearGradient(0, cy + imgH - 220, 0, cy + imgH + 4);
+    fade.addColorStop(0, 'rgba(255, 253, 250, 0)');
+    fade.addColorStop(1, 'rgba(255, 253, 250, 1)');
+    ctx.fillStyle = fade;
+    ctx.fillRect(cx, cy + imgH - 220, cw, 224);
+    ctx.restore();
+
+    // 은은한 테두리
+    roundRect(ctx, cx, cy, cw, ch, 40);
+    ctx.strokeStyle = '#E5DCCA';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // 상단 작은 배지
+    ctx.fillStyle = '#5C6F4E';
+    ctx.font = '700 28px Pretendard, system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('오늘의 성구', W / 2, cy + imgH + 14);
+
+    // 금빛 구분선
+    ctx.strokeStyle = '#C9A86A';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(W / 2 - 44, cy + imgH + 54);
+    ctx.lineTo(W / 2 + 44, cy + imgH + 54);
+    ctx.stroke();
+
+    // 본문 성구 (길이에 따라 글씨 크기 자동 조절)
+    const maxTextW = cw - 130;
+    const displayVerse = '“' + text + '”';
+    let fontSize = 48;
+    let lines = [];
+    while (fontSize >= 28) {
+      ctx.font = '700 ' + fontSize + 'px Hahmlet, Pretendard, serif';
+      lines = wrapLines(ctx, displayVerse, maxTextW);
+      if (lines.length <= 6 && lines.length * (fontSize * 1.55) <= 370) break;
+      fontSize -= 2;
+    }
+
+    const lineH = fontSize * 1.55;
+    const blockH = lines.length * lineH;
+    const textCenterY = cy + imgH + 265;
+    let curY = textCenterY - blockH / 2 + lineH / 2;
+
+    ctx.fillStyle = '#2E2922';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    lines.forEach(ln => {
+      ctx.fillText(ln, W / 2, curY);
+      curY += lineH;
+    });
+
+    // 성경 장·절
+    if (ref) {
+      ctx.fillStyle = '#A07B36';
+      ctx.font = '700 32px Pretendard, system-ui, sans-serif';
+      ctx.fillText(ref, W / 2, Math.min(curY + 34, cy + ch - 132));
+    }
+
+    // 하단 날짜 & 앱 이름
+    ctx.fillStyle = '#8B8172';
+    ctx.font = '600 24px Pretendard, system-ui, sans-serif';
+    ctx.fillText(formatKoDate(selectedDate) + '  ·  오늘의 성구·마음 노트', W / 2, cy + ch - 58);
+
+    try {
+      lastCardDataUrl = canvas.toDataURL('image/png');
+      lastCardFileName = '오늘의_성구_' + selectedDate + '.png';
+      verseCardPreview.src = lastCardDataUrl;
+      verseCardModal.hidden = false;
+      triggerCardDownload();
+    } catch (e) {
+      showToast('이미지 만들기에 실패했어요. 다시 눌러 주세요.', true);
+    }
+  }
+
+  saveVerseImgBtn.addEventListener('click', buildVerseCard);
+  verseCardDownload.addEventListener('click', triggerCardDownload);
+  verseCardClose.addEventListener('click', () => { verseCardModal.hidden = true; });
+  verseCardModal.addEventListener('click', (e) => {
+    if (e.target === verseCardModal) verseCardModal.hidden = true;
   });
 
   applyVerseBtn.addEventListener('click', () => {
