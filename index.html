@@ -1160,13 +1160,17 @@
     if (ref) {
       ctx.fillStyle = '#A07B36';
       ctx.font = '700 32px Pretendard, system-ui, sans-serif';
-      ctx.fillText(ref, W / 2, Math.min(curY + 34, cy + ch - 132));
+      ctx.fillText(ref, W / 2, Math.min(curY + 34, cy + ch - 160));
     }
 
-    // 하단 날짜 & 앱 이름
+    // 하단 날짜 & 앱 이름 + 웹 링크
     ctx.fillStyle = '#8B8172';
     ctx.font = '600 24px Pretendard, system-ui, sans-serif';
-    ctx.fillText(formatKoDate(selectedDate) + '  ·  오늘의 성구·마음 노트', W / 2, cy + ch - 58);
+    ctx.fillText(formatKoDate(selectedDate) + '  ·  오늘의 성구·마음 노트', W / 2, cy + ch - 82);
+
+    ctx.fillStyle = '#5C6F4E';
+    ctx.font = '600 22px Pretendard, system-ui, sans-serif';
+    ctx.fillText('https://ansyri3.github.io/daily-verse-note', W / 2, cy + ch - 44);
 
     try {
       lastCardDataUrl = canvas.toDataURL('image/png');
