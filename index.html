@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>오늘의 성구·마음 노트</title>
+<style>
+  :root {
+    --ground: #F7F3EB;       /* 포근한 미색 종이 */
+    --card: #FFFDFA;         /* 깨끗한 노트 페이지 */
+    --fill: #EFE9DC;         /* 부드러운 입력/칩 바탕 */
+    --line: #E0D7C5;         /* 얇은 테두리 */
+    --text: #2E2922;         /* 짙은 먹색 */
+    --quiet: #6A6154;        /* 차분한 보조 글씨 */
+    --faint: #978D7E;
+    --accent: #5C6F4E;       /* 차분한 올리브 그린 */
+    --accent-soft: #E9EFE3;
+    --gold: #A07B36;         /* 따뜻한 금빛 포인트 */
+    --gold-soft: #F7EFE0;
+    --on-accent: #FFFFFF;
+    --danger: #A63B2F;
+    --ok: #3B6E4C;
+    --shadow: 0 2px 14px rgb(46 41 34 / .06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #1A1916;
+      --card: #24221E;
+      --fill: #302D27;
+      --line: #3F3B33;
+      --text: #F2ECE1;
+      --quiet: #BEB4A4;
+      --faint: #908677;
+      --accent: #95AE82;
+      --accent-soft: #2D3628;
+      --gold: #D4B06A;
+      --gold-soft: #3A3122;
+      --on-accent: #181A14;
+      --danger: #E08275;
+      --ok: #88C299;
+      --shadow: 0 2px 16px rgb(0 0 0 / .28);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  [hidden] { display: none !important; }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, sans-serif;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    padding: 20px 16px calc(56px + env(safe-area-inset-bottom));
+  }
+
+  button, input, textarea { font-family: Pretendard, system-ui, sans-serif; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .app {
+    max-width: 720px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+  }
+
+  .head {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 4px 2px 0;
+  }
+  .head h1 {
+    margin: 0;
+    font-family: Hahmlet, Pretendard, serif;
+    font-size: 27px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+  .head-sub {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 15.5px;
+    color: var(--quiet);
+  }
+  .count-pill {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 5px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 20px 18px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .date-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .date-label {
+    font-family: Hahmlet, Pretendard, serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .date-input {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--fill);
+    color: var(--text);
+    border-radius: 12px;
+    min-height: 44px;
+    padding: 0 12px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  /* 추천 성구 박스 */
+  .verse-card {
+    background: var(--gold-soft);
+    border: 1px solid var(--line);
+  }
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .section-title {
+    margin: 0;
+    font-family: Hahmlet, Pretendard, serif;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .soft-btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--gold);
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .soft-btn:active { transform: scale(0.96); }
+
+  .suggest-box {
+    background: var(--card);
+    border: 1px dashed var(--gold);
+    border-radius: 16px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .suggest-text {
+    margin: 0;
+    font-family: Hahmlet, Pretendard, serif;
+    font-size: 17.5px;
+    line-height: 1.55;
+    color: var(--text);
+  }
+  .suggest-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .suggest-ref {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+  .apply-btn {
+    appearance: none;
+    border: 0;
+    border-radius: 10px;
+    background: var(--gold);
+    color: #FFFFFF;
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .apply-btn:active { transform: scale(0.96); }
+
+  .field-label {
+    display: block;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--quiet);
+    margin: 0 0 6px;
+  }
+  .text-input, .text-area {
+    width: 100%;
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    background: var(--ground);
+    color: var(--text);
+    padding: 13px 15px;
+    font-size: 18px;
+    line-height: 1.5;
+    transition: border-color 150ms ease-out;
+  }
+  .text-input { min-height: 48px; }
+  .text-area { min-height: 84px; resize: vertical; font-family: Hahmlet, Pretendard, serif; }
+  .text-area.plain { font-family: Pretendard, system-ui, sans-serif; font-size: 17px; min-height: 76px; }
+  .text-input::placeholder, .text-area::placeholder { color: var(--faint); }
+  .text-input:focus, .text-area:focus { outline: none; border-color: var(--accent); }
+
+  /* 기분 · 날씨 버튼 격자 */
+  .chip-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .chip-btn {
+    appearance: none;
+    border: 1.5px solid transparent;
+    border-radius: 15px;
+    background: var(--fill);
+    color: var(--quiet);
+    min-height: 72px;
+    padding: 8px 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    transition: transform 120ms ease-out, border-color 150ms ease-out, background 150ms ease-out;
+  }
+  .chip-btn:active { transform: scale(0.95); }
+  .chip-btn[aria-pressed="true"] {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .chip-icon { font-size: 22px; line-height: 1; }
+  .chip-label { font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+
+  /* 나와의 약속 체크 */
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--fill);
+    border-radius: 14px;
+    padding: 10px 14px;
+    min-height: 50px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .check-row input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--accent);
+    margin: 0;
+    cursor: pointer;
+  }
+  .check-row span {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .save-btn {
+    appearance: none;
+    width: 100%;
+    min-height: 56px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 19px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .save-btn:active { transform: scale(0.98); }
+
+  .toast {
+    margin: 0;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ok);
+    min-height: 22px;
+  }
+  .toast.warn { color: var(--danger); }
+
+  /* 지난 기록 */
+  .history-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 2px 2px 0;
+  }
+  .history-head h2 {
+    margin: 0;
+    font-family: Hahmlet, Pretendard, serif;
+    font-size: 21px;
+    font-weight: 700;
+  }
+  .export-btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--text);
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .export-btn:active { transform: scale(0.96); }
+
+  .entries {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .entry {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 18px 18px 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .entry-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .entry-date {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--quiet);
+  }
+  .badges {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    font-size: 13px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--text);
+  }
+  .badge.done {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .entry-verse {
+    margin: 0;
+    font-family: Hahmlet, Pretendard, serif;
+    font-size: 18.5px;
+    line-height: 1.55;
+    color: var(--text);
+    white-space: pre-wrap;
+  }
+  .entry-ref {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+  .entry-meta {
+    background: var(--ground);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 15.5px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+  }
+  .entry-meta b {
+    color: var(--quiet);
+    margin-right: 6px;
+  }
+  .entry-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .mini-btn {
+    appearance: none;
+    border: 0;
+    border-radius: 10px;
+    background: var(--fill);
+    color: var(--quiet);
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 14.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .mini-btn.del { color: var(--danger); }
+  .confirm-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--danger);
+  }
+  .confirm-yes {
+    appearance: none;
+    border: 0;
+    border-radius: 10px;
+    background: var(--danger);
+    color: #FFFFFF;
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .empty {
+    background: var(--card);
+    border: 1px dashed var(--line);
+    border-radius: 18px;
+    padding: 28px 18px;
+    text-align: center;
+    font-size: 16.5px;
+    line-height: 1.6;
+    color: var(--quiet);
+    white-space: pre-line;
+  }
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="head">
+    <h1>오늘의 성구·마음 노트</h1>
+    <div class="head-sub">
+      <span>매일 떠오르는 말씀과 하루의 기록을 차곡차곡 담아 보세요.</span>
+      <span class="count-pill" id="count-pill">총 0일</span>
+    </div>
+  </header>
+
+  <section class="card" aria-label="날짜 선택">
+    <div class="date-row">
+      <div class="date-label" id="date-display">오늘</div>
+      <input type="date" id="date-input" class="date-input" aria-label="날짜 선택">
+    </div>
+  </section>
+
+  <section class="card verse-card" aria-label="오늘 떠오르는 성경구절">
+    <div class="section-head">
+      <h2 class="section-title">오늘 떠오르는 성구</h2>
+      <button type="button" class="soft-btn" id="next-verse-btn">다른 추천 성구</button>
+    </div>
+
+    <div class="suggest-box">
+      <p class="suggest-text" id="suggest-text"></p>
+      <div class="suggest-foot">
+        <span class="suggest-ref" id="suggest-ref"></span>
+        <button type="button" class="apply-btn" id="apply-verse-btn">이 구절 채우기</button>
+      </div>
+    </div>
+
+    <div>
+      <label class="field-label" for="verse-text">말씀 쓰기 (직접 쓰셔도 좋아요)</label>
+      <textarea id="verse-text" class="text-area" placeholder="예: 여호와는 나의 목자시니 내게 부족함이 없으리로다"></textarea>
+    </div>
+    <div>
+      <label class="field-label" for="verse-ref">성경 장·절</label>
+      <input type="text" id="verse-ref" class="text-input" placeholder="예: 시편 23장 1절">
+    </div>
+  </section>
+
+  <section class="card" aria-label="오늘의 기분과 날씨">
+    <div>
+      <span class="field-label">오늘의 기분</span>
+      <div class="chip-grid" id="mood-grid" role="group" aria-label="오늘의 기분 선택"></div>
+    </div>
+    <div>
+      <span class="field-label">오늘의 날씨</span>
+      <div class="chip-grid" id="weather-grid" role="group" aria-label="오늘의 날씨 선택"></div>
+    </div>
+  </section>
+
+  <section class="card" aria-label="중요한 일정과 나와의 약속">
+    <div>
+      <label class="field-label" for="schedule-text">오늘 중요한 일정</label>
+      <textarea id="schedule-text" class="text-area plain" placeholder="예: 오전 10시 병원 진료, 오후 3시 모임"></textarea>
+    </div>
+    <div>
+      <label class="field-label" for="promise-text">오늘 나와의 약속</label>
+      <textarea id="promise-text" class="text-area plain" placeholder="예: 따뜻한 물 충분히 마시고, 감사한 일 한 가지 떠올리기"></textarea>
+    </div>
+    <label class="check-row" for="promise-done">
+      <input type="checkbox" id="promise-done">
+      <span>오늘 나와의 약속을 지켰어요</span>
+    </label>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:8px;">
+    <button type="button" class="save-btn" id="save-btn">오늘 노트 저장하기</button>
+    <p class="toast" id="toast" role="status" aria-live="polite"></p>
+  </section>
+
+  <section aria-label="쌓인 기록" style="display:flex;flex-direction:column;gap:12px;">
+    <div class="history-head">
+      <h2>쌓인 기록</h2>
+      <button type="button" class="export-btn" id="export-btn">텍스트로 내보내기</button>
+    </div>
+    <div class="entries" id="entries"></div>
+  </section>
+</main>
+
+<script>
+(function () {
+  const PREFIX = 'verse:';
+
+  const VERSES = [
+    { text: '여호와는 나의 목자시니 내게 부족함이 없으리로다', ref: '시편 23편 1절' },
+    { text: '항상 기뻐하라 쉬지 말고 기도하라 범사에 감사하라', ref: '데살로니가전서 5장 16-18절' },
+    { text: '내게 능력 주시는 자 안에서 내가 모든 것을 할 수 있느니라', ref: '빌립보서 4장 13절' },
+    { text: '평안을 너희에게 끼치노니 곧 나의 평안을 너희에게 주노라', ref: '요한복음 14장 27절' },
+    { text: '두려워하지 말라 내가 너와 함께 함이라 놀라지 말라 나는 네 하나님이 됨이라', ref: '이사야 41장 10절' },
+    { text: '너는 마음을 다하여 여호와를 신뢰하고 네 명철을 의지하지 말라', ref: '잠언 3장 5절' },
+    { text: '내가 산을 향하여 눈을 들리라 나의 도움이 어디서 올까', ref: '시편 121편 1절' },
+    { text: '수고하고 무거운 짐 진 자들아 다 내게로 오라 내가 너희를 쉬게 하리라', ref: '마태복음 11장 28절' },
+    { text: '사랑은 오래 참고 사랑은 온유하며 시기하지 아니하며', ref: '고린도전서 13장 4절' },
+    { text: '여호와께 감사하라 그는 선하시며 그의 인자하심이 영원함이로다', ref: '시편 136편 1절' },
+    { text: '강하고 담대하라 두려워하지 말며 놀라지 말라 네가 어디로 가든지 네 하나님 여호와가 너와 함께 하느니라', ref: '여호수아 1장 9절' },
+    { text: '주의 말씀은 내 발에 등이요 내 길에 빛이니이다', ref: '시편 119편 105절' }
+  ];
+
+  const MOODS = [
+    { id: 'happy', icon: '😊', label: '행복' },
+    { id: 'calm', icon: '🌿', label: '평온' },
+    { id: 'thankful', icon: '🙏', label: '감사' },
+    { id: 'tired', icon: '🌙', label: '피곤' },
+    { id: 'pray', icon: '💛', label: '기도필요' }
+  ];
+
+  const WEATHERS = [
+    { id: 'sunny', icon: '☀️', label: '맑음' },
+    { id: 'cloudy', icon: '☁️', label: '흐림' },
+    { id: 'rain', icon: '🌧️', label: '비' },
+    { id: 'snow', icon: '❄️', label: '눈' },
+    { id: 'wind', icon: '🍃', label: '바람' }
+  ];
+
+  const dateInput = document.getElementById('date-input');
+  const dateDisplay = document.getElementById('date-display');
+  const countPill = document.getElementById('count-pill');
+  const suggestText = document.getElementById('suggest-text');
+  const suggestRef = document.getElementById('suggest-ref');
+  const nextVerseBtn = document.getElementById('next-verse-btn');
+  const applyVerseBtn = document.getElementById('apply-verse-btn');
+  const verseText = document.getElementById('verse-text');
+  const verseRef = document.getElementById('verse-ref');
+  const moodGrid = document.getElementById('mood-grid');
+  const weatherGrid = document.getElementById('weather-grid');
+  const scheduleText = document.getElementById('schedule-text');
+  const promiseText = document.getElementById('promise-text');
+  const promiseDone = document.getElementById('promise-done');
+  const saveBtn = document.getElementById('save-btn');
+  const toastEl = document.getElementById('toast');
+  const entriesEl = document.getElementById('entries');
+  const exportBtn = document.getElementById('export-btn');
+
+  function toYmd(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function todayStr() { return toYmd(new Date()); }
+  function formatKoDate(ymd) {
+    const p = ymd.split('-');
+    if (p.length !== 3) return ymd;
+    const d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    const days = ['일', '월', '화', '수', '목', '금', '토'];
+    return Number(p[0]) + '년 ' + Number(p[1]) + '월 ' + Number(p[2]) + '일 (' + days[d.getDay()] + ')';
+  }
+
+  let selectedDate = todayStr();
+  let selectedMood = 'thankful';
+  let selectedWeather = 'sunny';
+  let verseIdx = (new Date().getDate() + new Date().getMonth()) % VERSES.length;
+  let confirmingDelete = null;
+  let toastTimer = null;
+
+  function showToast(msg, isWarn) {
+    toastEl.textContent = msg;
+    toastEl.classList.toggle('warn', !!isWarn);
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toastEl.textContent = '';
+      toastEl.classList.remove('warn');
+    }, 3000);
+  }
+
+  function renderSuggest() {
+    const v = VERSES[verseIdx % VERSES.length];
+    suggestText.textContent = '“' + v.text + '”';
+    suggestRef.textContent = v.ref;
+  }
+
+  function renderChipGrid(container, items, selectedId, onPick) {
+    container.innerHTML = '';
+    items.forEach(item => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip-btn';
+      btn.setAttribute('aria-pressed', item.id === selectedId ? 'true' : 'false');
+      btn.innerHTML = '<span class="chip-icon" aria-hidden="true">' + item.icon + '</span><span class="chip-label">' + item.label + '</span>';
+      btn.addEventListener('click', () => onPick(item.id));
+      container.appendChild(btn);
+    });
+  }
+
+  function renderMoods() {
+    renderChipGrid(moodGrid, MOODS, selectedMood, id => {
+      selectedMood = id;
+      renderMoods();
+    });
+  }
+  function renderWeathers() {
+    renderChipGrid(weatherGrid, WEATHERS, selectedWeather, id => {
+      selectedWeather = id;
+      renderWeathers();
+    });
+  }
+
+  function getEntry(ymd) {
+    try {
+      const raw = localStorage.getItem(PREFIX + ymd);
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function getAllEntries() {
+    const list = [];
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith(PREFIX)) {
+          const ymd = k.slice(PREFIX.length);
+          const obj = getEntry(ymd);
+          if (obj) list.push(Object.assign({ date: ymd }, obj));
+        }
+      }
+    } catch (e) {}
+    list.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+    return list;
+  }
+
+  function loadDate(ymd) {
+    selectedDate = ymd;
+    dateInput.value = ymd;
+    dateDisplay.textContent = (ymd === todayStr() ? '오늘 · ' : '') + formatKoDate(ymd);
+    const e = getEntry(ymd);
+    if (e) {
+      verseText.value = e.verseText || '';
+      verseRef.value = e.verseRef || '';
+      selectedMood = e.mood || 'thankful';
+      selectedWeather = e.weather || 'sunny';
+      scheduleText.value = e.schedule || '';
+      promiseText.value = e.promise || '';
+      promiseDone.checked = !!e.promiseDone;
+      saveBtn.textContent = '이 날짜 노트 수정하기';
+    } else {
+      verseText.value = '';
+      verseRef.value = '';
+      selectedMood = 'thankful';
+      selectedWeather = 'sunny';
+      scheduleText.value = '';
+      promiseText.value = '';
+      promiseDone.checked = false;
+      saveBtn.textContent = ymd === todayStr() ? '오늘 노트 저장하기' : '이 날짜 노트 저장하기';
+    }
+    renderMoods();
+    renderWeathers();
+  }
+
+  function renderEntries() {
+    const list = getAllEntries();
+    countPill.textContent = '총 ' + list.length + '일';
+    entriesEl.innerHTML = '';
+
+    if (list.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.textContent = '아직 저장된 노트가 없어요.\n오늘의 성구와 마음 한 줄부터 편안하게 남겨 보세요.';
+      entriesEl.appendChild(empty);
+      return;
+    }
+
+    list.forEach(item => {
+      const moodObj = MOODS.find(m => m.id === item.mood) || MOODS[2];
+      const wObj = WEATHERS.find(w => w.id === item.weather) || WEATHERS[0];
+
+      const card = document.createElement('article');
+      card.className = 'entry';
+
+      const top = document.createElement('div');
+      top.className = 'entry-top';
+      const dateEl = document.createElement('span');
+      dateEl.className = 'entry-date';
+      dateEl.textContent = formatKoDate(item.date);
+
+      const badges = document.createElement('div');
+      badges.className = 'badges';
+      badges.innerHTML =
+        '<span class="badge">' + moodObj.icon + ' ' + moodObj.label + '</span>' +
+        '<span class="badge">' + wObj.icon + ' ' + wObj.label + '</span>' +
+        (item.promiseDone ? '<span class="badge done">약속 지킴 ✓</span>' : '');
+
+      top.appendChild(dateEl);
+      top.appendChild(badges);
+      card.appendChild(top);
+
+      if (item.verseText) {
+        const vt = document.createElement('p');
+        vt.className = 'entry-verse';
+        vt.textContent = '“' + item.verseText + '”';
+        card.appendChild(vt);
+      }
+      if (item.verseRef) {
+        const vr = document.createElement('div');
+        vr.className = 'entry-ref';
+        vr.textContent = item.verseRef;
+        card.appendChild(vr);
+      }
+
+      if (item.schedule || item.promise) {
+        const meta = document.createElement('div');
+        meta.className = 'entry-meta';
+        if (item.schedule) {
+          const r = document.createElement('div');
+          r.innerHTML = '<b>일정</b>';
+          r.appendChild(document.createTextNode(item.schedule));
+          meta.appendChild(r);
+        }
+        if (item.promise) {
+          const r = document.createElement('div');
+          r.innerHTML = '<b>나와의 약속</b>';
+          r.appendChild(document.createTextNode(item.promise));
+          meta.appendChild(r);
+        }
+        card.appendChild(meta);
+      }
+
+      if (confirmingDelete === item.date) {
+        const crow = document.createElement('div');
+        crow.className = 'confirm-row';
+        const ask = document.createElement('span');
+        ask.textContent = '이 날짜 기록을 지울까요?';
+        const cancel = document.createElement('button');
+        cancel.type = 'button';
+        cancel.className = 'mini-btn';
+        cancel.textContent = '취소';
+        cancel.addEventListener('click', () => { confirmingDelete = null; renderEntries(); });
+        const yes = document.createElement('button');
+        yes.type = 'button';
+        yes.className = 'confirm-yes';
+        yes.textContent = '지우기';
+        yes.addEventListener('click', () => {
+          try { localStorage.removeItem(PREFIX + item.date); } catch (e) {}
+          confirmingDelete = null;
+          if (selectedDate === item.date) loadDate(selectedDate);
+          renderEntries();
+          showToast('기록을 지웠어요.');
+        });
+        crow.appendChild(ask);
+        crow.appendChild(cancel);
+        crow.appendChild(yes);
+        card.appendChild(crow);
+      } else {
+        const actions = document.createElement('div');
+        actions.className = 'entry-actions';
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'mini-btn';
+        editBtn.textContent = '불러와 고치기';
+        editBtn.addEventListener('click', () => {
+          loadDate(item.date);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'mini-btn del';
+        delBtn.textContent = '삭제';
+        delBtn.addEventListener('click', () => {
+          confirmingDelete = item.date;
+          renderEntries();
+        });
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+        card.appendChild(actions);
+      }
+
+      entriesEl.appendChild(card);
+    });
+  }
+
+  nextVerseBtn.addEventListener('click', () => {
+    verseIdx = (verseIdx + 1) % VERSES.length;
+    renderSuggest();
+  });
+
+  applyVerseBtn.addEventListener('click', () => {
+    const v = VERSES[verseIdx % VERSES.length];
+    verseText.value = v.text;
+    verseRef.value = v.ref;
+    showToast('추천 성구를 칸에 채웠어요.');
+    verseText.focus();
+  });
+
+  dateInput.addEventListener('change', () => {
+    if (dateInput.value) {
+      confirmingDelete = null;
+      loadDate(dateInput.value);
+    }
+  });
+
+  saveBtn.addEventListener('click', () => {
+    const vt = verseText.value.trim();
+    const vr = verseRef.value.trim();
+    const sc = scheduleText.value.trim();
+    const pr = promiseText.value.trim();
+    if (!vt && !sc && !pr) {
+      showToast('성구, 일정, 나와의 약속 중 하나 이상을 적어 주세요.', true);
+      return;
+    }
+    const payload = {
+      verseText: vt,
+      verseRef: vr,
+      mood: selectedMood,
+      weather: selectedWeather,
+      schedule: sc,
+      promise: pr,
+      promiseDone: !!promiseDone.checked,
+      updatedAt: new Date().toISOString()
+    };
+    try {
+      localStorage.setItem(PREFIX + selectedDate, JSON.stringify(payload));
+      confirmingDelete = null;
+      saveBtn.textContent = '이 날짜 노트 수정하기';
+      renderEntries();
+      showToast('오늘의 성구·마음 노트가 저장되었어요.');
+    } catch (e) {
+      showToast('저장에 실패했어요. 다시 눌러 주세요.', true);
+    }
+  });
+
+  exportBtn.addEventListener('click', () => {
+    const list = getAllEntries();
+    if (list.length === 0) {
+      showToast('내보낼 기록이 아직 없어요.', true);
+      return;
+    }
+    const lines = ['오늘의 성구·마음 노트', '내보낸 날짜: ' + formatKoDate(todayStr()), ''];
+    list.slice().reverse().forEach(item => {
+      const mObj = MOODS.find(m => m.id === item.mood) || MOODS[2];
+      const wObj = WEATHERS.find(w => w.id === item.weather) || WEATHERS[0];
+      lines.push('[' + formatKoDate(item.date) + ' · ' + mObj.label + ' · ' + wObj.label + ']');
+      if (item.verseText) lines.push('말씀: ' + item.verseText + (item.verseRef ? ' (' + item.verseRef + ')' : ''));
+      if (item.schedule) lines.push('중요한 일정: ' + item.schedule);
+      if (item.promise) lines.push('나와의 약속: ' + item.promise + (item.promiseDone ? ' [지킴]' : ''));
+      lines.push('');
+    });
+    const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = '오늘의_성구_마음노트_' + todayStr() + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    showToast('텍스트 파일로 내보내기를 준비했어요.');
+  });
+
+  renderSuggest();
+  loadDate(selectedDate);
+  renderEntries();
+})();
+</script>
+</body>
+</html>
