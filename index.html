@@ -71,10 +71,38 @@
   }
 
   .head {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+  }
+  .hero-img-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+  }
+  .hero-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .hero-fade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255,253,250,0) 48%, var(--card) 100%);
+  }
+  .head-inner {
+    padding: 0 20px 18px;
+    margin-top: -20px;
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 6px;
-    padding: 4px 2px 0;
   }
   .head h1 {
     margin: 0;
@@ -474,10 +502,16 @@
 <body>
 <main class="app">
   <header class="head">
-    <h1>오늘의 성구·마음 노트</h1>
-    <div class="head-sub">
-      <span>매일 떠오르는 말씀과 하루의 기록을 차곡차곡 담아 보세요.</span>
-      <span class="count-pill" id="count-pill">총 0일</span>
+    <div class="hero-img-wrap">
+      <img src="hero-verse.png" alt="따뜻한 아침 햇살이 비치는 펼친 책과 올리브 가지, 찻잔">
+      <div class="hero-fade"></div>
+    </div>
+    <div class="head-inner">
+      <h1>오늘의 성구·마음 노트</h1>
+      <div class="head-sub">
+        <span>매일 떠오르는 말씀과 하루의 기록을 차곡차곡 담아 보세요.</span>
+        <span class="count-pill" id="count-pill">총 0일</span>
+      </div>
     </div>
   </header>
 
